@@ -29,18 +29,31 @@
   </script>
   <style>
     @media print {
-      body * { visibility: hidden; }
-      #printableReceiptArea, #printableReceiptArea * { visibility: visible; }
+      body * {
+        visibility: hidden;
+      }
+      #printableReceiptArea,
+      #printableReceiptArea * {
+        visibility: visible;
+      }
       #printableReceiptArea {
         position: absolute;
         left: 0;
         top: 0;
         width: 100%;
         margin: 0;
-        padding: 20px;
-        background: white;
+        padding: 12mm 15mm;
+        background: white !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
       }
-      .no-print { display: none !important; }
+      .no-print {
+        display: none !important;
+      }
+      @page {
+        size: letter;
+        margin: 10mm;
+      }
     }
   </style>
 </head>
@@ -203,7 +216,6 @@
             </div>
           </div>
 
-          <!-- EXTRA FEE -->
           <div class="mt-4 p-3 bg-purple-50 rounded-lg border border-purple-100">
             <h4 class="text-xs font-bold text-fedexPurple mb-2">+ Add Extra Fee (shows on public tracking)</h4>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
@@ -261,7 +273,6 @@
       <form id="editShipmentForm" class="p-5 space-y-5 text-xs max-h-[80vh] overflow-y-auto">
         <input type="hidden" id="editShipmentId" />
 
-        <!-- Sender -->
         <div>
           <h4 class="font-bold text-fedexPurple uppercase mb-2">From (Sender)</h4>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -277,7 +288,6 @@
           </div>
         </div>
 
-        <!-- Recipient -->
         <div>
           <h4 class="font-bold text-fedexPurple uppercase mb-2">To (Recipient)</h4>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -293,7 +303,6 @@
           </div>
         </div>
 
-        <!-- Package & Dates -->
         <div>
           <h4 class="font-bold text-fedexPurple uppercase mb-2">Shipment Details & Dates</h4>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -377,7 +386,6 @@
           </div>
         </div>
 
-        <!-- Charges + Extra Fee -->
         <div>
           <h4 class="font-bold text-fedexPurple uppercase mb-2">Charges & Extra Fee</h4>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -462,10 +470,11 @@
     </div>
   </div>
 
-  <!-- RECEIPT MODAL -->
+  <!-- ==================== IMPROVED PRINTABLE RECEIPT ==================== -->
   <div id="receiptModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-2 sm:p-4 z-50 overflow-y-auto">
     <div class="bg-white max-w-3xl w-full my-4 rounded-lg shadow-2xl relative text-gray-800" id="printableReceiptArea">
 
+      <!-- ACTION BUTTONS -->
       <div class="no-print sticky top-0 bg-white border-b border-gray-200 px-4 py-3 flex flex-wrap gap-2 justify-center sm:justify-end z-10 rounded-t-lg">
         <button onclick="downloadPDF()" class="bg-fedexPurple hover:bg-purple-900 text-white font-bold text-sm px-5 py-2.5 rounded-lg flex items-center gap-2 shadow">
           <i class="fa-solid fa-file-pdf"></i> Download PDF
@@ -478,180 +487,156 @@
         </button>
       </div>
 
-      <div class="p-5 sm:p-8">
-        <div class="flex flex-col sm:flex-row justify-between items-start gap-4 border-b pb-5">
+      <!-- RECEIPT CONTENT -->
+      <div class="p-6 sm:p-8" style="font-family: Arial, Helvetica, sans-serif;">
+
+        <!-- HEADER -->
+        <div class="flex justify-between items-start border-b-2 border-fedexPurple pb-4 mb-5">
           <div>
-            <div class="text-3xl sm:text-4xl font-black tracking-tight text-fedexPurple">
-              <span>Fed</span><span class="text-fedexOrange">Ex</span><span class="text-xs align-super text-fedexOrange">®</span>
+            <div class="text-4xl font-black tracking-tight text-fedexPurple leading-none">
+              <span>Fed</span><span class="text-fedexOrange">Ex</span>
             </div>
-            <h1 class="text-xl sm:text-2xl font-bold text-purple-900 mt-2">Shipment Receipt</h1>
-            <p class="text-xs text-gray-500 mt-1">Thank you for shipping with FedEx.</p>
+            <div class="text-lg font-bold text-gray-800 mt-1">Shipment Receipt</div>
+            <div class="text-xs text-gray-500 mt-0.5">Official Shipping Document</div>
           </div>
 
-          <div class="text-xs space-y-1">
-            <div class="grid grid-cols-2 gap-x-3 text-left">
-              <span class="font-bold text-gray-500 uppercase text-[10px]">SHIP DATE</span>
-              <span id="rShipDate" class="font-medium text-gray-800">—</span>
-              <span class="font-bold text-gray-500 uppercase text-[10px]">RECEIPT #</span>
-              <span id="rReceiptNum" class="font-medium text-gray-800">—</span>
-              <span class="font-bold text-gray-500 uppercase text-[10px] mt-1">LOCATION</span>
-              <div class="text-[11px] text-gray-700 font-medium">
-                <div>FedEx Ship Center</div>
-                <div>123 Market Street</div>
-                <div>Los Angeles, CA 90001</div>
-                <div>(213) 555-0198</div>
-              </div>
-            </div>
+          <div class="text-right text-sm">
+            <div class="font-bold text-gray-700">Ship Date</div>
+            <div id="rShipDate" class="text-base font-semibold text-gray-900">—</div>
+            <div class="font-bold text-gray-700 mt-2">Receipt #</div>
+            <div id="rReceiptNum" class="text-base font-semibold text-gray-900">—</div>
           </div>
         </div>
 
-        <div class="bg-receiptBg border border-purple-100 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4 mt-5">
-          <div>
-            <div class="text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1">TRACKING NUMBER</div>
+        <!-- TRACKING + BARCODE -->
+        <div class="bg-purple-50 border border-purple-200 rounded-xl p-4 mb-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="text-center sm:text-left">
+            <div class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Tracking Number</div>
             <div id="rTrackingNumFormatted" class="text-2xl sm:text-3xl font-black text-gray-900 tracking-wider">—</div>
-            <div class="mt-2 bg-white px-3 py-1.5 rounded border border-purple-100 inline-block">
-              <svg id="barcodeCanvas"></svg>
+          </div>
+          <div class="bg-white p-2 rounded border">
+            <svg id="barcodeCanvas"></svg>
+          </div>
+        </div>
+
+        <!-- FROM / TO -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6">
+          <div class="border border-gray-300 rounded-lg p-4">
+            <div class="text-xs font-bold text-fedexPurple uppercase tracking-wider mb-2 border-b pb-1">From (Sender)</div>
+            <div class="space-y-1 text-sm">
+              <div><span class="font-semibold text-gray-600 w-20 inline-block">Name:</span> <span id="rSenderName" class="font-bold">—</span></div>
+              <div><span class="font-semibold text-gray-600 w-20 inline-block">Company:</span> <span id="rSenderCompany">—</span></div>
+              <div><span class="font-semibold text-gray-600 w-20 inline-block">Address:</span> <span id="rSenderAddress">—</span></div>
+              <div><span class="font-semibold text-gray-600 w-20 inline-block">Country:</span> <span id="rSenderCountry">—</span></div>
+              <div><span class="font-semibold text-gray-600 w-20 inline-block">Phone:</span> <span id="rSenderPhone">—</span></div>
+              <div><span class="font-semibold text-gray-600 w-20 inline-block">Email:</span> <span id="rSenderEmail">—</span></div>
             </div>
           </div>
-          <div class="flex items-center space-x-3 bg-white p-3 rounded-lg border border-purple-100 max-w-xs">
-            <div class="bg-fedexPurple text-white p-3 rounded-lg text-lg">
-              <i class="fa-solid fa-box"></i>
-            </div>
-            <div class="text-xs">
-              <div class="font-bold text-gray-900">Keep this receipt for your records.</div>
-              <div class="text-gray-500 text-[11px] mt-0.5">To track your package, visit fedex.com or scan the barcode.</div>
+
+          <div class="border border-gray-300 rounded-lg p-4">
+            <div class="text-xs font-bold text-fedexPurple uppercase tracking-wider mb-2 border-b pb-1">To (Recipient)</div>
+            <div class="space-y-1 text-sm">
+              <div><span class="font-semibold text-gray-600 w-20 inline-block">Name:</span> <span id="rRecipientName" class="font-bold">—</span></div>
+              <div><span class="font-semibold text-gray-600 w-20 inline-block">Company:</span> <span id="rRecipientCompany">—</span></div>
+              <div><span class="font-semibold text-gray-600 w-20 inline-block">Address:</span> <span id="rRecipientAddress">—</span></div>
+              <div><span class="font-semibold text-gray-600 w-20 inline-block">Country:</span> <span id="rRecipientCountry">—</span></div>
+              <div><span class="font-semibold text-gray-600 w-20 inline-block">Phone:</span> <span id="rRecipientPhone">—</span></div>
+              <div><span class="font-semibold text-gray-600 w-20 inline-block">Email:</span> <span id="rRecipientEmail">—</span></div>
             </div>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs relative mt-5">
-          <div class="hidden md:flex absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white border border-purple-200 rounded-full w-7 h-7 items-center justify-center text-fedexPurple z-10 shadow-sm">
-            <i class="fa-solid fa-arrow-right text-xs"></i>
+        <!-- SHIPMENT DETAILS -->
+        <div class="mb-6">
+          <div class="text-xs font-bold text-fedexPurple uppercase tracking-wider mb-2 border-b pb-1">Shipment Details</div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-y-2 gap-x-4 text-sm">
+            <div><span class="text-gray-500 font-semibold">Service:</span> <span id="rService" class="font-medium">—</span></div>
+            <div><span class="text-gray-500 font-semibold">Package:</span> <span id="rPkgType" class="font-medium">—</span></div>
+            <div><span class="text-gray-500 font-semibold">Weight:</span> <span id="rWeight" class="font-medium">—</span></div>
+            <div><span class="text-gray-500 font-semibold">Dimensions:</span> <span id="rDimensions" class="font-medium">—</span></div>
+            <div><span class="text-gray-500 font-semibold">Pieces:</span> <span id="rPieces" class="font-medium">—</span></div>
+            <div><span class="text-gray-500 font-semibold">Value:</span> <span id="rValue" class="font-medium">—</span></div>
           </div>
+        </div>
 
-          <div class="border border-gray-200 rounded-xl p-4 space-y-2 bg-white">
-            <div class="text-fedexPurple font-bold text-[11px] flex items-center gap-2 border-b pb-2">
-              <i class="fa-regular fa-user"></i> FROM (SENDER)
+        <!-- DELIVERY INFO -->
+        <div class="mb-6">
+          <div class="text-xs font-bold text-fedexPurple uppercase tracking-wider mb-2 border-b pb-1">Delivery Information</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-y-2 gap-x-4 text-sm">
+            <div>
+              <span class="text-gray-500 font-semibold">Expected Delivery:</span>
+              <span id="rExpDelivery" class="font-bold text-fedexGreen ml-1">—</span>
             </div>
-            <div class="grid grid-cols-3 gap-y-1.5 pt-1">
-              <span class="font-bold text-gray-700">Name:</span><span id="rSenderName" class="col-span-2 text-gray-800">—</span>
-              <span class="font-bold text-gray-700">Company:</span><span id="rSenderCompany" class="col-span-2 text-gray-800">—</span>
-              <span class="font-bold text-gray-700">Address:</span><span id="rSenderAddress" class="col-span-2 text-gray-800">—</span>
-              <span class="font-bold text-gray-700">Country:</span><span id="rSenderCountry" class="col-span-2 text-gray-800">—</span>
-              <span class="font-bold text-gray-700">Phone:</span><span id="rSenderPhone" class="col-span-2 text-gray-800">—</span>
-              <span class="font-bold text-gray-700">Email:</span><span id="rSenderEmail" class="col-span-2 text-gray-800">—</span>
+            <div>
+              <span class="text-gray-500 font-semibold">Signature:</span>
+              <span id="rSignature" class="font-medium ml-1">—</span>
             </div>
-          </div>
-
-          <div class="border border-gray-200 rounded-xl p-4 space-y-2 bg-white">
-            <div class="text-fedexPurple font-bold text-[11px] flex items-center gap-2 border-b pb-2">
-              <i class="fa-regular fa-user"></i> TO (RECIPIENT)
+            <div class="sm:col-span-2">
+              <span class="text-gray-500 font-semibold">Instructions:</span>
+              <span id="rInstructions" class="font-medium ml-1">—</span>
             </div>
-            <div class="grid grid-cols-3 gap-y-1.5 pt-1">
-              <span class="font-bold text-gray-700">Name:</span><span id="rRecipientName" class="col-span-2 text-gray-800">—</span>
-              <span class="font-bold text-gray-700">Company:</span><span id="rRecipientCompany" class="col-span-2 text-gray-800">—</span>
-              <span class="font-bold text-gray-700">Address:</span><span id="rRecipientAddress" class="col-span-2 text-gray-800">—</span>
-              <span class="font-bold text-gray-700">Country:</span><span id="rRecipientCountry" class="col-span-2 text-gray-800">—</span>
-              <span class="font-bold text-gray-700">Phone:</span><span id="rRecipientPhone" class="col-span-2 text-gray-800">—</span>
-              <span class="font-bold text-gray-700">Email:</span><span id="rRecipientEmail" class="col-span-2 text-gray-800">—</span>
+            <div>
+              <span class="text-gray-500 font-semibold">Reference:</span>
+              <span id="rReference" class="font-medium ml-1">—</span>
             </div>
           </div>
         </div>
 
-        <div class="border-t border-b py-4 text-xs space-y-3 mt-5">
-          <div class="text-fedexPurple font-bold text-[11px] flex items-center gap-1.5">
-            <i class="fa-solid fa-box text-xs"></i> SHIPMENT DETAILS
-          </div>
-          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3 text-[11px]">
-            <div><span class="text-gray-400 font-bold block uppercase text-[9px]">SERVICE</span><span id="rService" class="font-semibold text-gray-800">—</span></div>
-            <div><span class="text-gray-400 font-bold block uppercase text-[9px]">PACKAGE TYPE</span><span id="rPkgType" class="font-semibold text-gray-800">—</span></div>
-            <div><span class="text-gray-400 font-bold block uppercase text-[9px]">WEIGHT</span><span id="rWeight" class="font-semibold text-gray-800">—</span></div>
-            <div><span class="text-gray-400 font-bold block uppercase text-[9px]">DIMENSIONS</span><span id="rDimensions" class="font-semibold text-gray-800">—</span></div>
-            <div><span class="text-gray-400 font-bold block uppercase text-[9px]">TOTAL PIECES</span><span id="rPieces" class="font-semibold text-gray-800">—</span></div>
-            <div><span class="text-gray-400 font-bold block uppercase text-[9px]">DECLARED VALUE</span><span id="rValue" class="font-semibold text-gray-800">—</span></div>
-          </div>
+        <!-- CHARGES -->
+        <div class="mb-6">
+          <div class="text-xs font-bold text-fedexPurple uppercase tracking-wider mb-2 border-b pb-1">Charges</div>
+          <table class="w-full text-sm border border-gray-300 rounded overflow-hidden">
+            <thead class="bg-gray-100">
+              <tr>
+                <th class="text-left p-2.5 font-bold text-gray-700">Description</th>
+                <th class="text-right p-2.5 font-bold text-gray-700">Amount (USD)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="border-t">
+                <td class="p-2.5" id="rChargeServiceLabel">FedEx Priority Overnight</td>
+                <td class="p-2.5 text-right font-medium" id="rChargeBase">$45.25</td>
+              </tr>
+              <tr class="border-t">
+                <td class="p-2.5">Fuel Surcharge</td>
+                <td class="p-2.5 text-right font-medium" id="rChargeFuel">$4.20</td>
+              </tr>
+              <tr class="border-t">
+                <td class="p-2.5">Residential Delivery</td>
+                <td class="p-2.5 text-right font-medium" id="rChargeRes">$4.75</td>
+              </tr>
+              <tr id="rExtraFeeRow" class="border-t hidden">
+                <td class="p-2.5" id="rExtraFeeDesc">—</td>
+                <td class="p-2.5 text-right font-medium" id="rExtraFeeAmount">—</td>
+              </tr>
+              <tr class="border-t bg-purple-50">
+                <td class="p-2.5 font-bold text-fedexPurple uppercase">Total</td>
+                <td class="p-2.5 text-right font-bold text-lg text-fedexPurple" id="rChargeTotal">$54.20 USD</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
 
-        <div class="border-b pb-4 text-xs space-y-3 mt-4">
-          <div class="text-fedexPurple font-bold text-[11px] flex items-center gap-1.5">
-            <i class="fa-solid fa-location-dot text-xs"></i> DELIVERY DETAILS
-          </div>
-          <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-[11px]">
-            <div>
-              <span class="text-gray-400 font-bold block uppercase text-[9px]">EXPECTED DELIVERY</span>
-              <span id="rExpDelivery" class="font-bold text-fedexGreen block">—</span>
-              <span class="text-[10px] text-gray-500">On Time</span>
-            </div>
-            <div>
-              <span class="text-gray-400 font-bold block uppercase text-[9px]">SIGNATURE OPTION</span>
-              <span id="rSignature" class="font-semibold text-gray-800">—</span>
-            </div>
-            <div>
-              <span class="text-gray-400 font-bold block uppercase text-[9px]">DELIVERY INSTRUCTIONS</span>
-              <span id="rInstructions" class="font-semibold text-gray-800">—</span>
-            </div>
-            <div>
-              <span class="text-gray-400 font-bold block uppercase text-[9px]">REFERENCE</span>
-              <span id="rReference" class="font-semibold text-gray-800">—</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 text-xs pt-4">
-          <div class="md:col-span-6 space-y-2">
-            <div class="text-fedexPurple font-bold text-[11px] flex items-center gap-1.5">
-              <i class="fa-solid fa-receipt text-xs"></i> CHARGES
-            </div>
-            <div class="border border-gray-200 rounded-lg overflow-hidden">
-              <table class="w-full text-left border-collapse text-[11px]">
-                <thead class="bg-gray-50 text-gray-500 font-bold uppercase text-[9px]">
-                  <tr>
-                    <th class="p-2 border-b">DESCRIPTION</th>
-                    <th class="p-2 border-b text-right">AMOUNT (USD)</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-gray-100 text-gray-700">
-                  <tr><td class="p-2" id="rChargeServiceLabel">FedEx Priority Overnight</td><td class="p-2 text-right font-medium" id="rChargeBase">$45.25</td></tr>
-                  <tr><td class="p-2">Fuel Surcharge</td><td class="p-2 text-right font-medium" id="rChargeFuel">$4.20</td></tr>
-                  <tr><td class="p-2">Residential Delivery</td><td class="p-2 text-right font-medium" id="rChargeRes">$4.75</td></tr>
-                  <tr id="rExtraFeeRow" class="hidden"><td class="p-2" id="rExtraFeeDesc">—</td><td class="p-2 text-right font-medium" id="rExtraFeeAmount">—</td></tr>
-                  <tr class="bg-purple-50 text-fedexPurple font-bold">
-                    <td class="p-2 uppercase">TOTAL</td>
-                    <td class="p-2 text-right text-sm" id="rChargeTotal">$54.20 USD</td>
-                  </tr>
-                </tbody>
-              </table>
+        <!-- FOOTER -->
+        <div class="flex flex-col sm:flex-row justify-between items-center gap-4 pt-4 border-t-2 border-dashed border-gray-300">
+          <div class="text-sm">
+            <div class="font-bold text-fedexPurple text-base">Thank you for choosing FedEx</div>
+            <div class="text-gray-600 text-xs mt-1">We appreciate your business.</div>
+            <div class="text-gray-500 text-xs mt-2">
+              FedEx Ship Center<br>
+              123 Market Street, Los Angeles, CA 90001<br>
+              1.800.GoFedEx (1.800.463.3339)
             </div>
           </div>
 
-          <div class="md:col-span-6 bg-receiptBg border border-purple-100 rounded-xl p-4 flex items-center justify-between gap-3">
-            <div class="space-y-2 text-xs">
-              <div class="text-fedexPurple font-bold flex items-center gap-1.5 text-[11px]">
-                <i class="fa-solid fa-headset"></i> NEED HELP?
-              </div>
-              <div class="space-y-1 text-gray-700 text-[11px]">
-                <div><span class="text-gray-400 font-bold mr-2">Visit</span> fedex.com/support</div>
-                <div><span class="text-gray-400 font-bold mr-2">Call</span> 1.800.GoFedEx (1.800.463.3339)</div>
-              </div>
-              <div class="text-[10px] text-gray-500">Scan the QR code to track your shipment</div>
-            </div>
-            <div class="bg-white p-2 rounded border border-purple-200 shrink-0">
+          <div class="text-center">
+            <div class="bg-white p-2 border border-gray-300 rounded inline-block">
               <div id="qrCodeContainer"></div>
             </div>
+            <div class="text-[10px] text-gray-500 mt-1">Scan to track</div>
           </div>
         </div>
 
-        <div class="border-t border-dashed pt-5 mt-5 flex flex-col sm:flex-row justify-between items-start sm:items-end text-[11px] text-gray-600 gap-3">
-          <div>
-            <div class="font-bold text-fedexPurple">Thank you for choosing FedEx.</div>
-            <div class="text-gray-500 text-[10px]">We appreciate your business.</div>
-          </div>
-          <div class="text-left sm:text-right text-[10px] text-gray-500">
-            <div>FedEx Ship Center</div>
-            <div>123 Market Street, Los Angeles, CA 90001</div>
-            <div>(213) 555-0198</div>
-          </div>
-        </div>
       </div>
     </div>
   </div>
@@ -828,7 +813,7 @@
       }
     });
 
-    // ========== FULL EDIT ==========
+    // FULL EDIT
     function openEditModal(s) {
       document.getElementById('editShipmentId').value = s.id;
 
@@ -1008,7 +993,6 @@
       document.getElementById('rChargeRes').textContent = s.charge_res || '$4.75';
       document.getElementById('rChargeTotal').textContent = s.charge_total || '$54.20 USD';
 
-      // Extra fee on receipt
       const extraRow = document.getElementById('rExtraFeeRow');
       if (s.extra_fee_desc && s.extra_fee_amount) {
         document.getElementById('rExtraFeeDesc').textContent = s.extra_fee_desc;
